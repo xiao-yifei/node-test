@@ -1,14 +1,41 @@
+require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const { authRouter, authMiddleware, initializeAuth } = require("./auth/jwtAuth");
 const themeRouter = require("./themes/themeRoutes");
+const articleRouter = require("./articles/articleRoutes");
+const videoRouter = require("./videos/videoRoutes");
+const bannerRouter = require("./banners/bannerRoutes");
+const notificationRouter = require("./notifications/notificationRoutes");
+const historyRouter = require("./history/historyRoutes");
+const favoritesRouter = require("./favorites/favoritesRoutes");
+const commentRouter = require("./comments/commentRoutes");
+const tagsRouter = require("./tags/tagsRoutes");
 const uploadRouter = require("./routes/upload");
+const statsRouter = require("./stats/statsRoutes");
 const {
   initializeThemeStore,
   migrateFromJsonIfEmpty,
   seedFromJson,
 } = require("./themes/themeStore");
+const {
+  initializeArticleStore,
+  seedIfEmpty: seedArticlesIfEmpty,
+} = require("./articles/articleStore");
+const {
+  initializeVideoStore,
+  migrateFromJsonIfEmpty: migrateVideosFromJsonIfEmpty,
+  seedFromJson: seedVideosFromJson,
+} = require("./videos/videoStore");
+const {
+  initializeBannerStore,
+  seedFromJson: seedBannersFromJson,
+} = require("./banners/bannerStore");
+const { initializeNotificationStore } = require("./notifications/notificationStore");
+const { initializeHistoryStore } = require("./history/historyStore");
+const { initializeFavoritesStore } = require("./favorites/favoritesStore");
+const { initializeCommentStore } = require("./comments/commentStore");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -53,8 +80,35 @@ app.use("/api/auth", authRouter);
 // 主题接口（数据库存储）
 app.use("/api/themes", themeRouter);
 
+// 文章接口（数据库存储）
+app.use("/api/articles", articleRouter);
+
+// 视频接口（数据库存储）
+app.use("/api/videos", videoRouter);
+
+// 轮播图接口
+app.use("/api/banners", bannerRouter);
+
+// 通知接口（需登录）
+app.use("/api/notifications", notificationRouter);
+
+// 浏览历史接口（需登录）
+app.use("/api/history", historyRouter);
+
+// 收藏接口（需登录）
+app.use("/api/favorites", favoritesRouter);
+
+// 评论接口
+app.use("/api/comments", commentRouter);
+
+// 标签接口（聚合文章+视频标签）
+app.use("/api/tags", tagsRouter);
+
 // 文件上传（需管理员）
 app.use("/api/upload", uploadRouter);
+
+// 数据统计（需管理员）
+app.use("/api/stats", statsRouter);
 
 // Protected demo endpoint
 app.get("/api/protected", authMiddleware, (req, res) => {
@@ -130,6 +184,17 @@ async function startServer() {
     await initializeThemeStore();
     await migrateFromJsonIfEmpty();
     await seedFromJson();
+    await initializeArticleStore();
+    await seedArticlesIfEmpty();
+    await initializeVideoStore();
+    await migrateVideosFromJsonIfEmpty();
+    await seedVideosFromJson();
+    await initializeBannerStore();
+    await seedBannersFromJson();
+    await initializeNotificationStore();
+    await initializeHistoryStore();
+    await initializeFavoritesStore();
+    await initializeCommentStore();
 
     app.listen(PORT, () => {
       console.log(`\n静态资源服务器已启动！`);

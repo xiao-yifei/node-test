@@ -1,6 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { sendPasswordResetEmail } = require("./emailService");
 const {
   initializeUserStore,
   findUserByUsername,
@@ -8,6 +9,11 @@ const {
   findUserByEmail,
   createUser,
   ensureUser,
+  updateUser,
+  updatePassword,
+  createPasswordResetToken,
+  findPasswordResetToken,
+  deletePasswordResetToken,
 } = require("./userStore");
 
 /**
@@ -80,6 +86,7 @@ function toSafeUser(user) {
     id: user.id,
     username: user.username,
     email: user.email || null,
+    nickname: user.nickname || null,
     role: user.role,
   };
 }
@@ -109,7 +116,7 @@ function requireAdmin(req, res, next) {
     return res.status(401).json({ message: "未登录或 token 无效。" });
   }
   if (req.user.role !== "admin") {
-    return res.status(403).json({ message: "无权限执行此操作，仅管理员可管理主题。" });
+    return res.status(403).json({ message: "无权限执行此操作，仅管理员可管理图库。" });
   }
   return next();
 }
@@ -236,6 +243,117 @@ authRouter.get("/me", authMiddleware, async (req, res) => {
 // 退出登录。JWT 无状态，服务端无需处理；客户端收到成功响应后应删除本地 token。
 authRouter.post("/logout", authMiddleware, (req, res) => {
   return res.status(200).json({ message: "已退出登录" });
+});
+
+// 更新当前用户资料（昵称等）
+authRouter.patch("/profile", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.sub;
+    const body = req.body || {};
+    const { nickname } = body;
+    const user = await updateUser(userId, { nickname });
+    if (!user) {
+      return res.status(404).json({ message: "用户不存在" });
+    }
+    return res.json({ user: toSafeUser(user), message: "保存成功" });
+  } catch (err) {
+    console.error("profile update error:", err.message);
+    return res.status(500).json({ message: "保存失败" });
+  }
+});
+
+// 忘记密码：请求发送重置链接
+authRouter.post("/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body || {};
+    if (!email || typeof email !== "string") {
+      return res.status(400).json({ message: "请提供邮箱地址" });
+    }
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      return res.status(400).json({ message: "邮箱格式无效" });
+    }
+
+    const user = await findUserByEmail(trimmedEmail);
+    // 无论用户是否存在都返回成功，避免泄露用户信息
+    if (user) {
+      const token = await createPasswordResetToken(user.id);
+      const baseUrl = process.env.APP_BASE_URL || "http://localhost:5173";
+      const resetLink = `${baseUrl}/reset-password?token=${token}`;
+      try {
+        await sendPasswordResetEmail(trimmedEmail, resetLink);
+      } catch (err) {
+        console.error("[forgot-password] 邮件发送失败:", err.message);
+        // 未配置 SMTP 时 sendPasswordResetEmail 会打印到控制台，不抛错
+      }
+    }
+
+    return res.status(200).json({
+      message: "如果该邮箱已注册，我们将发送重置链接至您的邮箱。",
+    });
+  } catch (error) {
+    console.error("forgot-password error:", error.message);
+    return res.status(500).json({ message: "请求失败，请稍后重试" });
+  }
+});
+
+// 重置密码：使用 token + 新密码
+authRouter.post("/reset-password", async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    if (!token || !password) {
+      return res.status(400).json({ message: "token 和新密码为必填项" });
+    }
+
+    if (String(password).length < 6) {
+      return res.status(400).json({ message: "密码至少 6 位" });
+    }
+
+    const row = await findPasswordResetToken(String(token).trim());
+    if (!row) {
+      return res.status(400).json({
+        message: "重置链接无效或已过期，请重新申请",
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(String(password), 10);
+    await updatePassword(row.user_id, passwordHash);
+    await deletePasswordResetToken(row.token);
+
+    return res.status(200).json({ message: "密码已重置，请使用新密码登录" });
+  } catch (error) {
+    console.error("reset-password error:", error.message);
+    return res.status(500).json({ message: "重置失败，请稍后重试" });
+  }
+});
+
+// 修改密码
+authRouter.post("/change-password", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.sub;
+    const { oldPassword, newPassword } = req.body || {};
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ message: "当前密码和新密码为必填项" });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ message: "新密码至少 6 位" });
+    }
+    const user = await findUserById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "用户不存在" });
+    }
+    const match = await bcrypt.compare(String(oldPassword), user.password_hash);
+    if (!match) {
+      return res.status(400).json({ message: "当前密码错误" });
+    }
+    const passwordHash = await bcrypt.hash(String(newPassword), 10);
+    await updatePassword(userId, passwordHash);
+    return res.json({ message: "密码已修改" });
+  } catch (err) {
+    console.error("change-password error:", err.message);
+    return res.status(500).json({ message: "修改失败" });
+  }
 });
 
 module.exports = {

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "big-buck-bunny",
+    "title": "大兔子历险记",
+    "excerpt": "经典开源动画短片，Blender 基金会出品。",
+    "cover": "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+  },
+  {
+    "id": "elephants-dream",
+    "title": "大象之梦",
+    "excerpt": "世界上第一部开源 3D 动画电影，由 Blender 制作。",
+    "cover": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+  },
+  {
+    "id": "for-bigger-blazes",
+    "title": "火焰盛宴",
+    "excerpt": "Google 测试视频，适合演示视频播放功能。",
+    "cover": "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+  },
+  {
+    "id": "for-bigger-escapes",
+    "title": "极速逃亡",
+    "excerpt": "短小精悍的测试视频，展示动态场景。",
+    "cover": "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+  },
+  {
+    "id": "sintel-trailer",
+    "title": "辛特尔预告",
+    "excerpt": "Blender 开源电影《辛特尔》的官方预告片。",
+    "cover": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
+  },
+  {
+    "id": "subaru-outback",
+    "title": "斯巴鲁户外",
+    "excerpt": "户外探险风格广告短片。",
+    "cover": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4"
+  },
+  {
+    "id": "tears-of-steel",
+    "title": "钢铁之泪",
+    "excerpt": "Blender 开源科幻短片，融合实拍与 CG。",
+    "cover": "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+  },
+  {
+    "id": "volkswagen-gti",
+    "title": "GTI 驰骋",
+    "excerpt": "汽车驾驶场景，展示速度与激情。",
+    "cover": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4"
+  },
+  {
+    "id": "we-are-going",
+    "title": "我们在路上",
+    "excerpt": "励志风格短片，鼓舞人心。",
+    "cover": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4"
+  },
+  {
+    "id": "what-car",
+    "title": "什么车",
+    "excerpt": "汽车评测风格短视频。",
+    "cover": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=90",
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4"
+  }
+]

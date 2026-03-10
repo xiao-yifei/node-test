@@ -1,0 +1,23 @@
+[
+  {
+    "id": "banner-1",
+    "title": "欢迎来到发现平台",
+    "image": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=90",
+    "link": "/home",
+    "enabled": true
+  },
+  {
+    "id": "banner-2",
+    "title": "精彩视频",
+    "image": "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&q=90",
+    "link": "/videos",
+    "enabled": true
+  },
+  {
+    "id": "banner-3",
+    "title": "主题图库",
+    "image": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200&q=90",
+    "link": "/themes",
+    "enabled": true
+  }
+]
